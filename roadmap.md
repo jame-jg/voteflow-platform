@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Restrict unapproved event and contestant visibility (awaiting confirmation)
+- [x] Restrict unapproved event and contestant visibility (confirmed: hide until approved)
 - [x] Fix selected password, personal-record, and file-ownership security findings
 - [x] Add and verify skeleton loaders across all pages
 - [x] Email links return to the current site

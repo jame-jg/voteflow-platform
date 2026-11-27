@@ -8,7 +8,7 @@ describe.skipIf(process.env.SECURITY_DB_TESTS !== "1")("selected live access pro
   let policies: Policy[] = [];
   beforeAll(() => {
     const result = execFileSync("lovable", ["supabase", "query",
-      "SELECT tablename, cmd, qual, with_check, roles FROM pg_policies WHERE (schemaname='public' AND tablename IN ('profiles','votes') AND cmd='SELECT') OR (schemaname='storage' AND tablename='objects' AND cmd IN ('INSERT','UPDATE','DELETE'))", "--json"], { encoding: "utf8" });
+      "SELECT tablename, cmd, qual, with_check, roles FROM pg_policies WHERE (schemaname='public' AND tablename IN ('profiles','votes','events','contestants') AND cmd='SELECT') OR (schemaname='storage' AND tablename='objects' AND cmd IN ('INSERT','UPDATE','DELETE'))", "--json"], { encoding: "utf8" });
     policies = JSON.parse(result).rows;
   }, 30000);
 
@@ -50,5 +50,20 @@ describe.skipIf(process.env.SECURITY_DB_TESTS !== "1")("selected live access pro
   it("allows deleting only owned files", () => {
     const p = singlePolicy("objects", "DELETE");
     expect(p?.qual).toMatch(/owner_id = .*auth.uid/s);
+  });
+  it("shows visitors only approved events", () => {
+    const p = singlePolicy("events", "SELECT");
+    expect(p?.qual).toMatch(/status = 'active'/);
+    expect(p?.qual).toMatch(/auth\.uid\(\) = organizer_id/);
+    expect(p?.qual).toContain("'admin'");
+    expect(p?.qual).not.toMatch(/\btrue\b/);
+  });
+  it("shows contestants only when their event is visible", () => {
+    const p = singlePolicy("contestants", "SELECT");
+    expect(p?.qual).toMatch(/from events e/i);
+    expect(p?.qual).toMatch(/e\.status = 'active'/);
+    expect(p?.qual).toMatch(/auth\.uid\(\) = e\.organizer_id/);
+    expect(p?.qual).toContain("'admin'");
+    expect(p?.qual).not.toMatch(/\btrue\b/);
   });
 });
