@@ -1,7 +1,8 @@
+import { PaymentSkeleton } from "@/components/PageSkeleton";
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { CheckCircle, XCircle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,12 +46,12 @@ const PaymentVerify = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md text-center"
+          className="w-full max-w-md text-center"
         >
           {status === "loading" && (
             <>
-              <Loader2 className="mx-auto mb-4 h-16 w-16 animate-spin text-accent" />
-              <h1 className="mb-2 text-2xl font-bold">Verifying Payment...</h1>
+              <PaymentSkeleton />
+              <h1 className="mb-2 mt-6 text-2xl font-bold">Verifying Payment...</h1>
               <p className="text-muted-foreground">Please wait while we confirm your payment.</p>
             </>
           )}

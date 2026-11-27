@@ -1,3 +1,4 @@
+import { EventGridSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Search } from "lucide-react";
@@ -61,9 +62,7 @@ const Events = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent" />
-          </div>
+          <EventGridSkeleton />
         ) : filtered.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((event, i) => (

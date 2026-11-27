@@ -1,3 +1,4 @@
+import { EventGridSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -17,6 +18,7 @@ const features = [
 
 const Index = () => {
   const [events, setEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -27,6 +29,7 @@ const Index = () => {
         .order("created_at", { ascending: false })
         .limit(3);
       setEvents(data || []);
+      setLoading(false);
     };
     fetchEvents();
   }, []);
@@ -77,7 +80,7 @@ const Index = () => {
               View all <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          {events.length > 0 ? (
+          {loading ? <EventGridSkeleton /> : events.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {events.map((event, i) => (
                 <motion.div key={event.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>

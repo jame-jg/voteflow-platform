@@ -1,7 +1,8 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BarChart3, Users, Calendar, DollarSign, Shield, AlertTriangle, TrendingUp, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { BarChart3, Users, Calendar, DollarSign, Shield, AlertTriangle, TrendingUp, CheckCircle, XCircle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -67,9 +68,7 @@ const AdminDashboard = () => {
   if (authLoading || loading || !isAdmin) {
     return (
       <Layout>
-        <div className="container flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-accent" />
-        </div>
+        <PageSkeleton kind="dashboard" />
       </Layout>
     );
   }

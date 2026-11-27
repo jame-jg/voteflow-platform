@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Trophy, ChevronRight, ChevronDown } from "lucide-react";
@@ -58,9 +59,7 @@ const Leaderboard = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="container flex min-h-[50vh] items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent" />
-        </div>
+        <PageSkeleton kind="leaderboard" />
       </Layout>
     );
   }

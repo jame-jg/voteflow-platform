@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -166,6 +167,10 @@ const CreateEvent = () => {
       setSubmitting(false);
     }
   };
+
+  if (authLoading || !roleChecked) {
+    return <Layout><PageSkeleton kind="form" /></Layout>;
+  }
 
   return (
     <Layout>
