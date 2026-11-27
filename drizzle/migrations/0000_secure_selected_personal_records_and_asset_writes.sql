@@ -1,0 +1,6 @@
+ALTER POLICY "Profiles viewable by authenticated users" ON public.profiles TO authenticated USING (user_id = (select auth.uid()) OR (select public.has_role((select auth.uid()), 'admin')));
+ALTER POLICY "Votes viewable by authenticated users" ON public.votes TO authenticated USING (user_id = (select auth.uid()) OR (select public.has_role((select auth.uid()), 'admin')) OR event_id IN (SELECT id FROM public.events WHERE organizer_id = (select auth.uid())));
+DROP POLICY "Authenticated users can upload" ON storage.objects;
+ALTER POLICY "Authenticated upload to event-assets" ON storage.objects TO authenticated WITH CHECK (bucket_id = 'event-assets' AND owner_id = (select auth.uid()::text) AND ((select public.has_role((select auth.uid()), 'organizer')) OR (select public.has_role((select auth.uid()), 'admin'))));
+ALTER POLICY "Authenticated update event-assets" ON storage.objects TO authenticated USING (bucket_id = 'event-assets' AND owner_id = (select auth.uid()::text)) WITH CHECK (bucket_id = 'event-assets' AND owner_id = (select auth.uid()::text));
+ALTER POLICY "Authenticated delete event-assets" ON storage.objects TO authenticated USING (bucket_id = 'event-assets' AND owner_id = (select auth.uid()::text));

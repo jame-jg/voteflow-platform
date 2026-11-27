@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795811542890,
+      "tag": "0000_secure_selected_personal_records_and_asset_writes",
+      "breakpoints": true
+    }
+  ]
+}
