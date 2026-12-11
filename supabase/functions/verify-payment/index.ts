@@ -32,6 +32,23 @@ serve(async (req) => {
 
     const status = paystackData.data.status === 'success' ? 'success' : 'failed';
 
+    const { data: payment, error: paymentError } = await supabase
+      .from('payments')
+      .select('amount, events!inner(currency)')
+      .eq('paystack_reference', reference)
+      .maybeSingle();
+    if (paymentError || !payment) throw new Error('Payment record not found');
+
+    if (status === 'success') {
+      const event = Array.isArray(payment.events) ? payment.events[0] : payment.events;
+      if (Number(paystackData.data.amount) !== Number(payment.amount) * 100) {
+        throw new Error('Paid amount does not match the vote payment');
+      }
+      if (String(paystackData.data.currency).toUpperCase() !== String(event?.currency).toUpperCase()) {
+        throw new Error('Paid currency does not match the event currency');
+      }
+    }
+
     // Use security definer function to confirm payment and create votes
     const { error } = await supabase.rpc('confirm_payment', {
       p_reference: reference,

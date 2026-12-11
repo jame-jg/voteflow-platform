@@ -2,8 +2,9 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, Users, Calendar, DollarSign, Plus, Eye, TrendingUp, Trash2, Loader2, Tag, Pencil } from "lucide-react";
+import { BarChart3, Users, Calendar, Plus, Eye, TrendingUp, Trash2, Loader2, Tag, Pencil } from "lucide-react";
 import Layout from "@/components/Layout";
+import OrganizerWallet from "@/components/OrganizerWallet";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,16 +66,12 @@ const OrganizerDashboard = () => {
 
   const totalEvents = events.length;
   const totalContestants = events.reduce((s, e) => s + (e.contestants?.[0]?.count || 0), 0);
-  const totalRevenue = events.reduce((s, e) => {
-    const paid = (e.payments || []).filter((p: any) => p.status === "success");
-    return s + paid.reduce((ps: number, p: any) => ps + p.amount, 0);
-  }, 0);
   const activeEvents = events.filter((e) => e.status === "active").length;
+  const eventCurrencies = [...new Set(events.map((event) => event.currency || "NGN"))];
 
   const stats = [
     { label: "Total Events", value: String(totalEvents), icon: Calendar, change: `${activeEvents} active` },
     { label: "Contestants", value: String(totalContestants), icon: Users, change: "Across all events" },
-    { label: "Revenue", value: formatPrice(totalRevenue, events[0]?.currency || "NGN"), icon: DollarSign, change: "Total earned" },
     { label: "Active Events", value: String(activeEvents), icon: BarChart3, change: "Currently running" },
   ];
 
@@ -116,6 +113,8 @@ const OrganizerDashboard = () => {
             </motion.div>
           ))}
         </div>
+
+        <OrganizerWallet eventCurrencies={eventCurrencies} />
 
         <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
           <div className="border-b border-border px-6 py-4 flex items-center justify-between flex-wrap gap-3">

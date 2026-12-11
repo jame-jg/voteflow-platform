@@ -6,3 +6,6 @@
 - [x] Fix login/signup flow
 - [x] Admin gets direct access (no access code)
 - [x] Answer: which database is used
+- [ ] Add admin commission settings with negotiated per-organizer rates and per-payment snapshots
+- [ ] Add organizer withdrawal requests and admin manual mobile-money payout review
+- [ ] Verify commission and withdrawal rules with regression tests and browser flows

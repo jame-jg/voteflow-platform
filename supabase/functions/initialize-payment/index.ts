@@ -50,15 +50,22 @@ serve(async (req) => {
     // Get event price and currency
     const { data: event, error: eventErr } = await supabase
       .from('events')
-      .select('price_per_vote, status, currency')
+      .select('price_per_vote, status, currency, organizer_id')
       .eq('id', event_id)
       .single();
 
     if (eventErr || !event) throw new Error('Event not found');
     if (event.status !== 'active') throw new Error('Event is not active');
 
-    const amount = event.price_per_vote * vote_count * 100; // Paystack uses subunit
+    const amountInMajorUnits = event.price_per_vote * vote_count;
+    const amount = amountInMajorUnits * 100; // Paystack uses subunit
     const currency = event.currency || 'NGN';
+    const { data: negotiatedRate, error: commissionError } = await supabase.rpc('get_commission_rate', {
+      p_organizer_id: event.organizer_id,
+    });
+    if (commissionError) throw new Error(`Could not resolve commission rate: ${commissionError.message}`);
+    const commissionRate = Number(negotiatedRate);
+    const commissionAmount = Math.round(amountInMajorUnits * commissionRate / 100);
     const reference = `vp_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
 
     // Initialize Paystack transaction
@@ -87,15 +94,19 @@ serve(async (req) => {
     if (!paystackRes.ok) throw new Error(`Paystack error: ${JSON.stringify(paystackData)}`);
 
     // Create pending payment record (user_id is nullable for anonymous)
-    await supabase.from('payments').insert({
+    const { error: insertError } = await supabase.from('payments').insert({
       user_id: userId,
       event_id,
       contestant_id,
-      amount: event.price_per_vote * vote_count,
+      amount: amountInMajorUnits,
+      commission_rate: commissionRate,
+      commission_amount: commissionAmount,
+      organizer_amount: amountInMajorUnits - commissionAmount,
       vote_count,
       paystack_reference: reference,
       status: 'pending',
     });
+    if (insertError) throw new Error(`Could not record payment: ${insertError.message}`);
 
     return new Response(JSON.stringify({
       authorization_url: paystackData.data.authorization_url,

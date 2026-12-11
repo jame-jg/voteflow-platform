@@ -23,6 +23,7 @@ export type Database = {
           used: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           photo_url: string | null
           vote_count: number
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           category?: string | null
@@ -101,6 +103,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           banner_url?: string | null
           category?: string | null
@@ -133,24 +136,56 @@ export type Database = {
         }
         Relationships: []
       }
+      organizer_commissions: {
+        Row: {
+          commission_rate: number
+          created_at: string
+          organizer_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          commission_rate: number
+          created_at?: string
+          organizer_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          commission_rate?: number
+          created_at?: string
+          organizer_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
+          commission_amount: number
+          commission_rate: number
           contestant_id: string
           created_at: string
           event_id: string
           id: string
+          organizer_amount: number
           paystack_reference: string
           status: string
           user_id: string | null
           vote_count: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
+          commission_amount?: number
+          commission_rate?: number
           contestant_id: string
           created_at?: string
           event_id: string
           id?: string
+          organizer_amount?: number
           paystack_reference: string
           status?: string
           user_id?: string | null
@@ -158,10 +193,13 @@ export type Database = {
         }
         Update: {
           amount?: number
+          commission_amount?: number
+          commission_rate?: number
           contestant_id?: string
           created_at?: string
           event_id?: string
           id?: string
+          organizer_amount?: number
           paystack_reference?: string
           status?: string
           user_id?: string | null
@@ -184,6 +222,31 @@ export type Database = {
           },
         ]
       }
+      platform_settings: {
+        Row: {
+          commission_rate: number
+          created_at: string
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -193,6 +256,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -218,6 +282,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -241,6 +306,7 @@ export type Database = {
           payment_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contestant_id: string
           created_at?: string
@@ -281,6 +347,61 @@ export type Database = {
           },
         ]
       }
+      withdrawal_requests: {
+        Row: {
+          account_name: string
+          account_number: string
+          admin_note: string | null
+          amount: number
+          currency: string
+          id: string
+          organizer_id: string
+          paid_at: string | null
+          payout_method: string
+          payout_reference: string | null
+          provider: string
+          requested_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_name: string
+          account_number: string
+          admin_note?: string | null
+          amount: number
+          currency: string
+          id?: string
+          organizer_id: string
+          paid_at?: string | null
+          payout_method: string
+          payout_reference?: string | null
+          provider: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          admin_note?: string | null
+          amount?: number
+          currency?: string
+          id?: string
+          organizer_id?: string
+          paid_at?: string | null
+          payout_method?: string
+          payout_reference?: string | null
+          provider?: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -289,6 +410,19 @@ export type Database = {
       confirm_payment: {
         Args: { p_reference: string; p_status: string }
         Returns: undefined
+      }
+      get_commission_rate: { Args: { p_organizer_id: string }; Returns: number }
+      get_organizer_finance: {
+        Args: { p_currency: string }
+        Returns: {
+          available_amount: number
+          commission_amount: number
+          commission_rate: number
+          gross_amount: number
+          net_amount: number
+          paid_amount: number
+          pending_amount: number
+        }[]
       }
       has_role: {
         Args: {
@@ -299,6 +433,30 @@ export type Database = {
       }
       increment_vote_count: {
         Args: { p_contestant_id: string; p_count?: number }
+        Returns: undefined
+      }
+      request_withdrawal: {
+        Args: {
+          p_account_name: string
+          p_account_number: string
+          p_amount: number
+          p_currency: string
+          p_payout_method: string
+          p_provider: string
+        }
+        Returns: string
+      }
+      review_withdrawal: {
+        Args: {
+          p_action: string
+          p_note?: string
+          p_reference?: string
+          p_request_id: string
+        }
+        Returns: undefined
+      }
+      set_organizer_commission: {
+        Args: { p_commission_rate: number; p_organizer_id: string }
         Returns: undefined
       }
     }

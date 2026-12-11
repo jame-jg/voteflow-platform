@@ -15,6 +15,20 @@
       "when": 1795811737703,
       "tag": "0001_restrict_event_and_contestant_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797025195747,
+      "tag": "0002_add_commissions_and_withdrawals",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797025247681,
+      "tag": "0003_add_negotiated_organizer_commissions",
+      "breakpoints": true
     }
   ]
 }

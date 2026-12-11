@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BarChart3, Users, Calendar, DollarSign, Shield, AlertTriangle, TrendingUp, CheckCircle, XCircle } from "lucide-react";
 import Layout from "@/components/Layout";
+import AdminFinance from "@/components/AdminFinance";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,9 +44,9 @@ const AdminDashboard = () => {
     checkAdminAndFetch();
   }, [user, authLoading, navigate]);
 
-  const totalRevenue = events.reduce((s, e) => {
+  const totalCommission = events.reduce((s, e) => {
     const paid = (e.payments || []).filter((p: any) => p.status === "success");
-    return s + paid.reduce((ps: number, p: any) => ps + p.amount, 0);
+    return s + paid.reduce((ps: number, p: any) => ps + (p.commission_amount || 0), 0);
   }, 0);
 
   const pendingEvents = events.filter((e) => e.status === "pending");
@@ -74,7 +75,7 @@ const AdminDashboard = () => {
   }
 
   const platformStats = [
-    { label: "Total Revenue", value: formatPrice(totalRevenue, "NGN"), icon: DollarSign, change: `${events.length} events` },
+    { label: "Platform Commission", value: formatPrice(totalCommission, "NGN"), icon: DollarSign, change: "From successful payments" },
     { label: "Active Events", value: String(activeEvents), icon: Calendar, change: `${pendingEvents.length} pending` },
     { label: "Total Users", value: String(userCount), icon: Users, change: "Registered users" },
     { label: "Total Votes", value: String(totalVotes), icon: BarChart3, change: "All time" },
@@ -161,6 +162,8 @@ const AdminDashboard = () => {
             </div>
           </div>
         </div>
+
+        <AdminFinance />
       </div>
     </Layout>
   );
